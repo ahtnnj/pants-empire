@@ -12,7 +12,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build Cordova APK
         run: |
           npm install -g cordova
@@ -26,3 +25,4 @@ jobs:
         with:
           name: Pants-Empire-APK
           path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+
