@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pants Empire 8.1</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#090c14;color:#fff;font-family:sans-serif;margin:0;padding:0 0 115px;display:flex;flex-direction:column;align-items:center}
+.top{position:sticky;top:0;z-index:50;width:100%;max-width:480px;background:#141a2b;padding:10px 12px;border-bottom:1px solid #2a3452;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bal{font-size:1.15em;font-weight:900;color:#00e676}
+.wrap{width:100%;max-width:480px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:#141a2b;border:1px solid #232c45;border-radius:14px;padding:14px}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.pill{background:#1e263d;color:#9aa5c4;border:none;padding:10px 4px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.88em}
+.pill.active{background:#ffc800;color:#111}
+.bet-box{display:flex;gap:6px;margin-bottom:10px;background:#0a0d17;padding:6px;border-radius:10px;border:1px solid #2a3452}
+.bet-inp{flex:1;min-width:80px;background:transparent;border:none;color:#fff;font-size:1.05em;font-weight:800;padding:6px 8px;outline:none}
+.bet-q{background:#1e263d;color:#9aa5c4;border:none;padding:8px 12px;border-radius:7px;font-weight:700;cursor:pointer;font-size:.85em}
+.msec,.gsec{display:none}.msec.active,.gsec.active{display:block}
+.btn{width:100%;background:#ffc800;color:#111;border:none;padding:14px;border-radius:10px;font-weight:800;font-size:1em;cursor:pointer;margin-top:8px}
+.btn:disabled{background:#262e47;color:#5e698a;cursor:not-allowed}
+.r-win{position:relative;height:105px;background:#0a0d17;border:2px solid #ffc800;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.r-pin{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#ff3d57;z-index:10}
+.r-strip{display:flex;height:100%;align-items:center}
+.r-item{min-width:104px;height:90px;margin:0 3px;background:#182036;border-radius:8px;border-bottom:4px solid #4b69ff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}
+.row{background:#1c243b;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row button{width:auto;margin:0;padding:10px 14px}
+.sky{position:relative;height:150px;background:linear-gradient(180deg,#0b1633,#23438a);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.plane{position:absolute;left:15px;bottom:15px;font-size:2.2em;transition:left .08s linear,bottom .08s linear}
+.mul{font-size:2.5em;font-weight:900;z-index:5}
+.road{position:relative;height:140px;background:#232733;border-radius:10px;overflow:hidden;display:flex}
+.lanes{flex:1;display:flex}
+.lane{flex:1;border-right:1px dashed rgba(255,255,255,.2);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px}
+.hole{width:34px;height:22px;background:#141720;border:2px solid #555e7a;border-radius:50%;font-size:.7em;display:flex;align-items:center;justify-content:center;font-weight:700}
+.lane.ok .hole{border-color:#00e676;color:#00e676}
+.chk{position:absolute;bottom:28px;left:8px;font-size:1.8em;z-index:10;transition:left .25s ease}
+.car{position:absolute;top:-45px;font-size:1.8em;z-index:8;transition:top .25s ease-in}
+.m-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+.m-cell{aspect-ratio:1;background:#1e263d;border:1px solid #323e61;border-radius:8px;font-size:1.3em;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+.m-cell.gem{background:#123824;border-color:#00e676}.m-cell.bomb{background:#42151e;border-color:#ff3d57}
+.d-box{background:#0a0d17;padding:16px;border-radius:10px;text-align:center}
+.slots{display:flex;justify-content:center;gap:10px;padding:16px;background:#0a0d17;border-radius:10px}
+.reel{width:72px;height:72px;background:#182036;border:2px solid #ffc800;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.3em}
+.nav{position:fixed;bottom:26px;left:10px;right:10px;z-index:60;background:#182036;border:2px solid #ffc800;border-radius:16px;box-shadow:0 8px 25px rgba(0,0,0,.9);display:flex;justify-content:center}
+.nav-in{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr)}
+.nbtn{background:none;border:none;color:#9aa5c4;padding:15px 2px;font-size:.86em;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nbtn.active{color:#ffc800;background:rgba(255,200,0,.14);border-radius:12px}
+.log{height:58px;overflow-y:auto;background:#0a0d17;padding:8px;border-radius:8px;font-size:.8em;color:#8c98b8}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;align-items:center;justify-content:center;padding:15px}
+.mbox{background:#141a2b;border:2px solid #ffc800;border-radius:14px;padding:18px;width:100%;max-width:340px;text-align:center}
+.minp{width:100%;background:#0a0d17;border:1px solid #38415c;color:#fff;padding:10px;border-radius:8px;font-size:1em;margin-bottom:8px;outline:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="bal"><span id="bal">500</span> ₽</div>
+    <div style="font-size:.72em;color:#8c98b8">Игрок: <b id="accName" style="color:#fff">Гость</b></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:.8em">
+    <div style="text-align:right">
+      <div>+<b id="pas" style="color:#ffc800">0</b> ₽/с</div>
+      <div>Удача: <b id="lck" style="color:#ffc800">1.0</b>x</div>
+    </div>
+    <button onclick="openAcc()" style="background:#2979ff;color:#fff;border:none;padding:9px 11px;border-radius:8px;font-weight:800;cursor:pointer">👤</button>
+    <button onclick="openP()" style="background:#ffc800;color:#111;border:none;padding:9px 11px;border-radius:8px;font-weight:800;cursor:pointer">🔑</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="m-games" class="msec active">
+    <div class="card">
+      <div class="pills">
+        <button class="pill active" onclick="goG('box',this)">📦 Кейсы</button>
+        <button class="pill" onclick="goG('fly',this)">✈️ Самолёт</button>
+        <button class="pill" onclick="goG('chk',this)">🐔 Chicken</button>
+        <button class="pill" onclick="goG('mine',this)">💣 Сапёр</button>
+        <button class="pill" onclick="goG('dice',this)">🎲 Кости</button>
+        <button class="pill" onclick="goG('slots',this)">🎰 Слоты</button>
+      </div>
+
+      <div id="betArea" class="bet-box" style="display:none">
+        <input type="number" id="betInp" class="bet-inp" value="50" min="1" oninput="onBetInput()" placeholder="Ставка ₽">
+        <button class="bet-q" onclick="modBet(0.5)">½</button>
+        <button class="bet-q" onclick="modBet(2)">x2</button>
+        <button class="bet-q" onclick="modBet('max')">Макс</button>
+      </div>
+
+      <div id="g-box" class="gsec active">
+        <div class="r-win"><div class="r-pin"></div><div class="r-strip" id="rStrip"></div></div>
+        <div class="row"><div><b style="color:#4b69ff">📦 Армейский (10 скинов)</b><br><small>Пистолеты и ПП</small></div><button class="btn" id="cb0" onclick="openBox(0)">150 ₽</button></div>
+        <div class="row"><div><b style="color:#8847ff">💼 Засекреченный (10 скинов)</b><br><small>Автоматы и винтовки</small></div><button class="btn" id="cb1" onclick="openBox(1)">1200 ₽</button></div>
+        <div class="row"><div><b style="color:#d32ce6">🔥 Операция Браво (10 скинов)</b><br><small>Редкие ножи и пушки</small></div><button class="btn" id="cb2" onclick="openBox(2)">4500 ₽</button></div>
+        <div class="row"><div><b style="color:#eb4b4b">💎 Драгон Лор (10 скинов)</b><br><small>Легендарные снайперки и ножи</small></div><button class="btn" id="cb3" onclick="openBox(3)">15000 ₽</button></div>
+        <div class="row"><div><b style="color:#ffc800">👑 Элита CS (10 скинов)</b><br><small>Самые дорогие ножи и перчатки</small></div><button class="btn" id="cb4" onclick="openBox(4)">40000 ₽</button></div>
+      </div>
+
+      <div id="g-fly" class="gsec">
+        <div class="sky"><div class="plane" id="plane">✈️</div><div class="mul" id="pMul">1.00x</div></div>
+        <button class="btn" id="pBtn" onclick="flyToggle()">ЗАПУСТИТЬ САМОЛЁТ</button>
+      </div>
+
+      <div id="g-chk" class="gsec">
+        <div class="road" id="roadScene"><div class="lanes" id="lanes"></div><div class="chk" id="chicken">🐔</div><div class="car" id="car">🚕</div></div>
+        <button class="btn" id="cStart" onclick="startChk()">НАЧАТЬ ЗАБЕГ</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="cStep" onclick="stepChk()" style="display:none;background:#2979ff;color:#fff">ШАГ 👣</button>
+          <button class="btn" id="cTake" onclick="takeChk()" style="display:none;background:#00e676;color:#052110">ЗАБРАТЬ</button>
+        </div>
+      </div>
+      <div id="g-mine" class="gsec">
+        <div class="m-grid" id="mGrid"></div>
+        <button class="btn" id="mStart" onclick="startMine()">НАЧАТЬ САПЁР</button>
+        <button class="btn" id="mTake" onclick="takeMine()" style="display:none;background:#00e676;color:#052110">ЗАБРАТЬ</button>
+      </div>
+
+      <div id="g-dice" class="gsec">
+        <div class="d-box">
+          <div style="font-size:2em;font-weight:900;color:#ffc800" id="dRes">50.00</div>
+          <div style="margin:8px 0;font-size:.9em">Шанс: <b id="dCh">50</b>% | Множитель: <b id="dMu" style="color:#00e676">1.96x</b></div>
+          <input type="range" id="dSl" min="10" max="90" value="50" oninput="updDice()" style="width:100%">
+        </div>
+        <button class="btn" id="dBtn" onclick="rollDice()">БРОСИТЬ КОСТИ</button>
+      </div>
+
+      <div id="g-slots" class="gsec">
+        <div class="slots"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">🍋</div><div class="reel" id="r3">💎</div></div>
+        <button class="btn" id="spinBtn" onclick="spin()">КРУТИТЬ СЛОТЫ</button>
+      </div>
+    </div>
+    <button class="btn" onclick="work()" style="background:#1e263d;color:#fff;margin-top:0">💼 Подработка (+50 ₽)</button>
+    <div class="log" id="log">Добро пожаловать в Pants Empire!</div>
+  </div>
+
+  <div id="m-cars" class="msec">
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:#ffc800">🏎️ Автосалон (Пассивный доход)</h3>
+      <div id="carList"></div>
+    </div>
+  </div>
+
+  <div id="m-inv" class="msec">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0;color:#ffc800">🎒 Скины (<span id="iCnt">0</span>)</h3>
+        <button onclick="sellAll()" style="background:#ff3d57;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer">Продать всё (<span id="iSum">0</span> ₽)</button>
+      </div>
+      <div id="iList"></div>
+    </div>
+  </div>
+
+  <div id="m-quests" class="msec">
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:#ffc800">🎁 Бонус (30 сек)</h3>
+      <div class="row"><div><b>Денежный ящик</b><br><small style="color:#00e676">+250 ₽ × Удача</small></div><button class="btn" id="fBtn" onclick="claimBonus()">ЗАБРАТЬ</button></div>
+      <h3 style="margin:14px 0 10px;color:#ffc800">🎯 Задания</h3>
+      <div id="qList"></div>
+    </div>
+  </div>
+
+  <div id="m-upg" class="msec">
+    <div class="card">
+      <h3 style="margin:0 0 10px;color:#ffc800">⚡ Апгрейды</h3>
+      <div class="row"><div><b>Удача (Ур. <span id="ul">0</span>)</b><br><small>+0.2x к выигрышам</small></div><button class="btn" id="ub-l" onclick="buy('l')">300 ₽</button></div>
+      <div class="row"><div><b>Бар (Ур. <span id="ub">0</span>)</b><br><small>+25 ₽/сек</small></div><button class="btn" id="ub-b" onclick="buy('b')">500 ₽</button></div>
+      <div class="row"><div><b>VIP-зал (Ур. <span id="uv">0</span>)</b><br><small>+150 ₽/сек</small></div><button class="btn" id="ub-v" onclick="buy('v')">2500 ₽</button></div>
+      <div class="row"><div><b>Отель (Ур. <span id="uh">0</span>)</b><br><small>+800 ₽/сек</small></div><button class="btn" id="ub-h" onclick="buy('h')">12000 ₽</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="accModal" class="modal">
+  <div class="mbox">
+    <h3 style="margin:0 0 10px;color:#ffc800">👤 Аккаунт и Синхронизация</h3>
+    <input type="text" id="aLogin" class="minp" placeholder="Имя аккаунта (логин)">
+    <input type="password" id="aPass" class="minp" placeholder="Пароль">
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button onclick="loginAcc()" class="btn" style="background:#00e676;margin:0;padding:11px">Войти / Создать</button>
+      <button onclick="closeAcc()" class="btn" style="background:#262e47;color:#fff;margin:0;padding:11px">Закрыть</button>
+    </div>
+    <div style="border-top:1px solid #2a3452;padding-top:10px;text-align:left;font-size:.8em;color:#9aa5c4">
+      <b>Перенос на другое устройство:</b>
+      <button onclick="copySync()" class="btn" style="background:#2979ff;color:#fff;padding:9px;font-size:.9em;margin:6px 0">📋 Скопировать код сохранения</button>
+      <input type="text" id="syncInp" class="minp" placeholder="Вставьте код с другого устройства..." style="font-size:.85em">
+      <button onclick="loadSync()" class="btn" style="background:#ffc800;padding:9px;font-size:.9em;margin:0">📥 Загрузить прогресс</button>
+    </div>
+  </div>
+</div>
+
+<div id="pModal" class="modal">
+  <div class="mbox">
+    <h3 style="margin:0 0 10px;color:#ffc800">🔑 Секретный код</h3>
+    <input type="text" id="pInp" class="minp" placeholder="Введите код..." style="text-align:center;font-weight:bold">
+    <div style="display:flex;gap:8px">
+      <button onclick="closeP()" class="btn" style="background:#262e47;color:#fff;margin:0">Закрыть</button>
+      <button onclick="useP()" class="btn" style="background:#00e676;margin:0">Ввод</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-in">
+    <button class="nbtn active" onclick="goM('games',this)"><span style="font-size:1.35em">🎮</span>Игры</button>
+    <button class="nbtn" onclick="goM('cars',this)"><span style="font-size:1.35em">🏎️</span>Авто</button>
+    <button class="nbtn" onclick="goM('inv',this)"><span style="font-size:1.35em">🎒</span>Скины</button>
+    <button class="nbtn" onclick="goM('quests',this)"><span style="font-size:1.35em">🎯</span>Квесты</button>
+    <button class="nbtn" onclick="goM('upg',this)"><span style="font-size:1.35em">⚡</span>Бизнес</button>
+  </div>
+</div>
+<script>
+let bal=500,bet=50,lck=1,pas=0,chkOn=false,chkSt=0,chkBet=0,flyOn=false,flyT=null,flyM=1,flyEnd=1,flyBet=0,boxOn=false,spinOn=false,bonusT=0;
+let inv=new Array(),ownedCars=new Array(),curUser='Гость',curPass='';
+let mineOn=false,mineBet=0,mineSafe=0,mineBombs=new Array();
+const upg={l:{v:0,c:300,m:1.6},b:{v:0,c:500,m:1.5,i:25},v:{v:0,c:2500,m:1.5,i:150},h:{v:0,c:12000,m:1.5,i:800}};
+const quests=new Array({id:'box',t:'Открыть 3 кейса',c:0,g:3,r:600},{id:'chk',t:'5 шагов в Chicken',c:0,g:5,r:500},{id:'fly',t:'2 победы в Самолёте',c:0,g:2,r:800},{id:'mine',t:'6 алмазов в Сапёре',c:0,g:6,r:700});
+
+const carShop=new Array(
+  {id:0,n:'Lada Priora (БПАН)',ico:'🚗',cost:1500,inc:15},
+  {id:1,n:'BMW M5 F90 Competition',ico:'🚙',cost:12000,inc:140},
+  {id:2,n:'Mercedes-AMG G63 Гелик',ico:'🛻',cost:45000,inc:550},
+  {id:3,n:'Porsche 911 GT3 RS',ico:'🏎️',cost:150000,inc:1900},
+  {id:4,n:'Lamborghini Aventador SVJ',ico:'🏎️',cost:450000,inc:6000},
+  {id:5,n:'Ferrari SF90 Stradale',ico:'🏎️',cost:1200000,inc:16500},
+  {id:6,n:'Rolls-Royce Cullinan',ico:'🚘',cost:3500000,inc:50000},
+  {id:7,n:'Bugatti Chiron Pur Sport',ico:'🚀',cost:10000000,inc:150000}
+);
+
+function svg(t,c1,c2){
+  if(t==='k')return`<svg width="62" height="34" viewBox="0 0 80 42"><path d="M12 28 C25 10,52 6,72 18 C55 20,35 24,24 34 Z" fill="${c1}" stroke="${c2}" stroke-width="1.8"/><path d="M4 28 L16 24 L22 33 L10 38 Z" fill="#1e222d"/><circle cx="7" cy="34" r="4" fill="none" stroke="#aaa" stroke-width="2"/></svg>`;
+  if(t==='b')return`<svg width="62" height="34" viewBox="0 0 80 42"><path d="M40 18 L75 11 L68 23 L40 23 Z" fill="${c1}" stroke="#fff" stroke-width="1.2"/><rect x="6" y="13" width="34" height="5" rx="2" fill="${c2}"/><rect x="6" y="21" width="34" height="5" rx="2" fill="#222"/></svg>`;
+  if(t==='m')return`<svg width="62" height="34" viewBox="0 0 80 42"><path d="M32 13 L76 13 L70 25 L32 25 Z" fill="${c1}" stroke="#fff" stroke-width="1.2"/><rect x="28" y="9" width="4" height="22" fill="#444"/><rect x="6" y="15" width="22" height="9" rx="2" fill="${c2}"/></svg>`;
+  if(t==='w')return`<svg width="66" height="34" viewBox="0 0 90 40"><rect x="48" y="16" width="38" height="3" fill="#444"/><path d="M8 22 L24 16 L54 16 L52 24 L26 26 L12 32 Z" fill="${c1}" stroke="${c2}" stroke-width="1.6"/><rect x="28" y="9" width="22" height="5" rx="2" fill="#111"/></svg>`;
+  if(t==='a')return`<svg width="66" height="34" viewBox="0 0 90 40"><rect x="52" y="16" width="32" height="3.5" fill="#444"/><path d="M6 24 L22 17 L54 17 L52 24 L24 25 L10 31 Z" fill="${c1}"/><path d="M38 24 L44 35 L50 34 L44 24 Z" fill="${c2}"/></svg>`;
+  if(t==='d')return`<svg width="54" height="34" viewBox="0 0 70 40"><path d="M16 12 L56 12 L56 21 L26 21 L22 34 L12 34 L18 20 Z" fill="${c1}" stroke="${c2}" stroke-width="1.6"/></svg>`;
+  return`<svg width="54" height="34" viewBox="0 0 70 40"><rect x="10" y="10" width="22" height="22" rx="6" fill="${c1}" stroke="${c2}" stroke-width="2"/><rect x="38" y="10" width="22" height="22" rx="6" fill="${c1}" stroke="${c2}" stroke-width="2"/></svg>`;
+}
+
+const cases=new Array(
+  {cost:150,items:new Array(
+    {n:'P250 | Песчаная дюна',p:45,t:'d',c1:'#d7ccc8',c2:'#8d6e63',c:'#4b69ff'},
+    {n:'MP9 | Утечка отходов',p:65,t:'a',c1:'#546e7a',c2:'#b0bec5',c:'#4b69ff'},
+    {n:'MAC-10 | Неоновый гонщик',p:90,t:'d',c1:'#ff4081',c2:'#00e5ff',c:'#4b69ff'},
+    {n:'P250 | Азимов',p:120,t:'d',c1:'#ffffff',c2:'#ff6d00',c:'#4b69ff'},
+    {n:'Glock-18 | Водяной',p:160,t:'d',c1:'#d50000',c2:'#00b0ff',c:'#8847ff'},
+    {n:'Glock-18 | Градиент',p:220,t:'d',c1:'#ff512f',c2:'#dd2476',c:'#8847ff'},
+    {n:'USP-S | Извилины',p:300,t:'d',c1:'#1a237e',c2:'#ff4081',c:'#8847ff'},
+    {n:'USP-S | Убийство',p:420,t:'d',c1:'#d50000',c2:'#ffeb3b',c:'#d32ce6'},
+    {n:'Desert Eagle | Пламя',p:650,t:'d',c1:'#ff6f00',c2:'#ffd600',c:'#d32ce6'},
+    {n:'AK-47 | Красная линия',p:950,t:'a',c1:'#1c1c1c',c2:'#ff1744',c:'#eb4b4b'}
+  )},
+  {cost:1200,items:new Array(
+    {n:'M4A1-S | Скоростной зверь',p:450,t:'a',c1:'#00e676',c2:'#6200ea',c:'#4b69ff'},
+    {n:'AK-47 | Императрица',p:650,t:'a',c1:'#ffd600',c2:'#d50000',c:'#8847ff'},
+    {n:'M4A1-S | Поток информации',p:850,t:'a',c1:'#f5f5f5',c2:'#00e5ff',c:'#8847ff'},
+    {n:'AK-47 | Вулкан',p:1150,t:'a',c1:'#00b0ff',c2:'#ffffff',c:'#8847ff'},
+    {n:'M4A4 | Азимов',p:1500,t:'a',c1:'#ffffff',c2:'#ff6d00',c:'#d32ce6'},
+    {n:'AWP | Азимов',p:2000,t:'w',c1:'#ffffff',c2:'#ff6d00',c:'#d32ce6'},
+    {n:'AK-47 | Огненный змей',p:2800,t:'a',c1:'#2e7d32',c2:'#ffab00',c:'#d32ce6'},
+    {n:'M4A4 | Вой',p:3900,t:'a',c1:'#b71c1c',c2:'#ff9100',c:'#eb4b4b'},
+    {n:'★ Наваха | Градиент',p:5200,t:'b',c1:'#ff6d00',c2:'#d500f9',c:'#eb4b4b'},
+    {n:'★ Штык-нож | Автотроника',p:7500,t:'m',c1:'#cfd8dc',c2:'#d50000',c:'#ffd700'}
+  )},
+  {cost:4500,items:new Array(
+    {n:'AK-47 | Дикий лотос',p:2200,t:'a',c1:'#00c853',c2:'#ff4081',c:'#8847ff'},
+    {n:'M4A1-S | Рыцарь',p:3100,t:'a',c1:'#212121',c2:'#ffd600',c:'#d32ce6'},
+    {n:'★ Складной нож | Волны',p:4200,t:'b',c1:'#00b0ff',c2:'#1a237e',c:'#d32ce6'},
+    {n:'★ Стилет | Кровавая паутина',p:5500,t:'b',c1:'#d50000',c2:'#000000',c:'#d32ce6'},
+    {n:'★ Бабочка | Волны',p:7200,t:'b',c1:'#00e5ff',c2:'#2979ff',c:'#eb4b4b'},
+    {n:'★ Штык-нож M9 | Паутина',p:9500,t:'m',c1:'#d50000',c2:'#111111',c:'#eb4b4b'},
+    {n:'★ Когти | Мраморный градиент',p:12500,t:'k',c1:'#ff1744',c2:'#ffd600',c:'#eb4b4b'},
+    {n:'★ Перчатки | Порок',p:16000,t:'g',c1:'#ff4081',c2:'#00e5ff',c:'#ffd700'},
+    {n:'★ Керамбит | Градиент',p:21000,t:'k',c1:'#ffab00',c2:'#d500f9',c:'#ffd700'},
+    {n:'★ Штык-нож M9 | Гамма-волны',p:28000,t:'m',c1:'#00e676',c2:'#00b0ff',c:'#ffd700'}
+  )}
+  ,{cost:15000,items:new Array(
+    {n:'AWP | Удар молнии',p:6500,t:'w',c1:'#4a148c',c2:'#ea80fc',c:'#8847ff'},
+    {n:'AWP | Градиент',p:9000,t:'w',c1:'#ff512f',c2:'#dd2476',c:'#d32ce6'},
+    {n:'AWP | Медуза',p:12500,t:'w',c1:'#006064',c2:'#00e5ff',c:'#d32ce6'},
+    {n:'★ Перчатки | Кровавое кимоно',p:17000,t:'g',c1:'#b71c1c',c2:'#212121',c:'#eb4b4b'},
+    {n:'AWP | Гунгнир',p:23000,t:'w',c1:'#00b0ff',c2:'#e0f7fa',c:'#eb4b4b'},
+    {n:'AWP | Принц',p:31000,t:'w',c1:'#b71c1c',c2:'#ffd600',c:'#eb4b4b'},
+    {n:'★ Перчатки | Ящик Пандоры',p:42000,t:'g',c1:'#6200ea',c2:'#111111',c:'#ffd700'},
+    {n:'★ Керамбит | Волны (Чёрная жемчужина)',p:55000,t:'k',c1:'#311b92',c2:'#000000',c:'#ffd700'},
+    {n:'★ Бабочка | Гамма-волны',p:72000,t:'b',c1:'#00e676',c2:'#00e5ff',c:'#ffd700'},
+    {n:'AWP | История о драконе',p:95000,t:'w',c1:'#ffd600',c2:'#dd2c00',c:'#ffd700'}
+  )},
+  {cost:40000,items:new Array(
+    {n:'★ Перчатки | Сверхпроводник',p:22000,t:'g',c1:'#00b0ff',c2:'#263238',c:'#d32ce6'},
+    {n:'★ Перчатки | Живая изгородь',p:30000,t:'g',c1:'#00c853',c2:'#ffffff',c:'#d32ce6'},
+    {n:'★ Штык-нож M9 | Сапфир',p:42000,t:'m',c1:'#2979ff',c2:'#0d47a1',c:'#eb4b4b'},
+    {n:'★ Бабочка | Градиент',p:55000,t:'b',c1:'#ff6d00',c2:'#d500f9',c:'#eb4b4b'},
+    {n:'★ Штык-нож M9 | Рубин',p:70000,t:'m',c1:'#ff1744',c2:'#880e4f',c:'#eb4b4b'},
+    {n:'★ Керамбит | Изумруд',p:88000,t:'k',c1:'#00e676',c2:'#1b5e20',c:'#ffd700'},
+    {n:'★ Штык-нож M9 | Изумруд',p:110000,t:'m',c1:'#00e676',c2:'#004d40',c:'#ffd700'},
+    {n:'★ Бабочка | Рубин',p:135000,t:'b',c1:'#ff1744',c2:'#880e4f',c:'#ffd700'},
+    {n:'★ Керамбит | Сапфир',p:170000,t:'k',c1:'#2979ff',c2:'#0d47a1',c:'#ffd700'},
+    {n:'★ Бабочка | Изумруд (StatTrak)',p:250000,t:'b',c1:'#00e676',c2:'#ffd600',c:'#ffd700'}
+  )}
+);
+
+function saveData(){
+  if(curUser==='Гость')return;
+  const data={u:curUser,p:curPass,bal,lck,pas,inv,ownedCars,upg,quests};
+  localStorage.setItem('shtany_acc_'+curUser.toLowerCase(),JSON.stringify(data));
+  localStorage.setItem('shtany_last',curUser);
+}
+
+function applyData(d){
+  curUser=d.u;curPass=d.p;bal=d.bal;lck=d.lck;pas=d.pas;
+  inv=d.inv||new Array();ownedCars=d.ownedCars||new Array();
+  if(d.upg)Object.assign(upg,d.upg);
+  if(d.quests)for(let i=0;i<quests.length;i++)if(d.quests.at(i))Object.assign(quests.at(i),d.quests.at(i));
+  document.getElementById('accName').innerText=curUser;
+  renderCars();renderInv();renderQ();ui();
+}
+
+function openAcc(){document.getElementById('accModal').style.display='flex'}
+function closeAcc(){document.getElementById('accModal').style.display='none'}
+
+function loginAcc(){
+  const u=document.getElementById('aLogin').value.trim();
+  const p=document.getElementById('aPass').value.trim();
+  if(!u||!p){alert('Введите имя и пароль!');return}
+  const raw=localStorage.getItem('shtany_acc_'+u.toLowerCase());
+  if(raw){
+    const d=JSON.parse(raw);
+    if(d.p!==p){alert('Неверный пароль от этого аккаунта!');return}
+    applyData(d);closeAcc();log(`👤 С возвращением, ${u}!`,'#00e676');
+  }else{
+    curUser=u;curPass=p;document.getElementById('accName').innerText=u;
+    saveData();closeAcc();log(`👤 Создан новый аккаунт: ${u}!`,'#ffc800');
+  }
+}
+
+function copySync(){
+  const data={u:curUser,p:curPass,bal,lck,pas,inv,ownedCars,upg,quests};
+  const code=btoa(encodeURIComponent(JSON.stringify(data)));
+  navigator.clipboard.writeText(code).then(()=>alert('Код сохранения скопирован! Отправьте его на другое устройство.')).catch(()=>prompt('Скопируйте этот код вручную:',code));
+}
+
+function loadSync(){
+  const code=document.getElementById('syncInp').value.trim();
+  if(!code)return;
+  try{
+    const d=JSON.parse(decodeURIComponent(atob(code)));
+    applyData(d);saveData();closeAcc();
+    log(`📥 Аккаунт ${d.u} успешно перенесён!`,'#00e676');
+  }catch(e){alert('Неверный код сохранения!')}
+}
+function log(m,c='#8c98b8'){document.getElementById('log').innerHTML=`<div style="color:${c}">${m}</div>`+document.getElementById('log').innerHTML}
+function openP(){document.getElementById('pModal').style.display='flex'}
+function closeP(){document.getElementById('pModal').style.display='none'}
+function useP(){
+  const inp=document.getElementById('pInp'),v=inp.value.trim();
+  if(v==='1155'){bal+=100000;inp.value='';closeP();log('🔑 Код активирован: +100 000 ₽!','#00e676');saveData();ui()}
+  else if(v==='1167'){bal+=1000000;cases.forEach(cs=>cs.items.forEach(it=>inv.unshift({...it})));inp.value='';closeP();log('👑 Секретный код: +1 000 000 ₽ и все 50 скинов!','#ffc800');renderInv();saveData();ui()}
+  else{inp.style.borderColor='#ff3d57';setTimeout(()=>inp.style.borderColor='#38415c',600)}
+}
+
+function renderCars(){
+  document.getElementById('carList').innerHTML=carShop.map(c=>{
+    let has=ownedCars.includes(c.id);
+    return`<div class="row" style="border-left:4px solid ${has?'#00e676':'#ffc800'}">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:2em">${c.ico}</span><div><b>${c.n}</b><br><small style="color:#00e676">+${c.inc} ₽/сек</small></div></div>
+      <button class="btn" style="background:${has?'#1e263d':'#ffc800'};color:${has?'#00e676':'#111'}" ${has||bal<c.cost?'disabled':''} onclick="buyCar(${c.id})">${has?'В гараже':c.cost+' ₽'}</button>
+    </div>`;
+  }).join('');
+}
+
+function buyCar(id){
+  let c=carShop.at(id);
+  if(!c||ownedCars.includes(id)||bal<c.cost)return;
+  bal-=c.cost;ownedCars.push(id);pas+=c.inc;
+  log(`🏎️ Куплен автомобиль: ${c.n} (+${c.inc} ₽/с)!`,'#ffc800');
+  renderCars();saveData();ui();
+}
+
+function onBetInput(){
+  if(chkOn||flyOn||spinOn||mineOn)return;
+  let v=Math.floor(Number(document.getElementById('betInp').value));
+  bet=(v>0)?v:1;ui();
+}
+function modBet(m){
+  if(chkOn||flyOn||spinOn||mineOn)return;
+  if(m==='max')bet=Math.max(1,Math.floor(bal));
+  else bet=Math.max(1,Math.floor(bet*m));
+  document.getElementById('betInp').value=bet;ui();
+}
+function goM(id,b){document.querySelectorAll('.msec').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nbtn').forEach(x=>x.classList.remove('active'));document.getElementById('m-'+id).classList.add('active');b.classList.add('active');if(id==='games')posChk();if(id==='cars')renderCars()}
+function goG(id,b){document.querySelectorAll('.gsec').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));document.getElementById('g-'+id).classList.add('active');b.classList.add('active');document.getElementById('betArea').style.display=id==='box'?'none':'flex';if(id==='chk')posChk()}
+function addQ(id){let q=quests.find(x=>x.id===id);if(q&&q.c<q.g){q.c++;renderQ()}}
+function claimQ(i){let q=quests.at(i);if(!q||q.c<q.g)return;bal+=q.r;q.c=0;q.g=Math.ceil(q.g*1.5);q.r=Math.floor(q.r*1.6);log(`🎯 Награда: +${q.r} ₽`,'#ffc800');renderQ();saveData();ui()}
+function claimBonus(){if(bonusT>0)return;let w=Math.floor(250*lck);bal+=w;bonusT=30;log(`🎁 Бонус: +${w} ₽`,'#00e676');saveData();ui()}
+function renderQ(){document.getElementById('qList').innerHTML=quests.map((q,i)=>`<div class="row"><div><b>${q.t} (${q.c}/${q.g})</b><br><small style="color:#00e676">${q.r} ₽</small></div><button class="btn" ${q.c>=q.g?'':'disabled'} onclick="claimQ(${i})">Забрать</button></div>`).join('')}
+function renderInv(){document.getElementById('iCnt').innerText=inv.length;document.getElementById('iSum').innerText=inv.reduce((s,x)=>s+x.p,0);document.getElementById('iList').innerHTML=inv.length===0?'Пусто':inv.map((it,i)=>`<div class="row" style="border-left:4px solid ${it.c}"><div style="display:flex;align-items:center;gap:8px">${svg(it.t,it.c1,it.c2)}<div><b>${it.n}</b><br><span style="color:#00e676;font-weight:700">${it.p} ₽</span></div></div><button class="btn" style="background:#00e676" onclick="sell(${i})">Продать</button></div>`).join('')}
+function sell(i){let it=inv.at(i);if(!it)return;bal+=it.p;inv.splice(i,1);log(`💰 Продан ${it.n} (+${it.p} ₽)`,'#00e676');renderInv();saveData();ui()}
+function sellAll(){let s=inv.reduce((a,x)=>a+x.p,0);if(s===0)return;bal+=s;inv=new Array();log(`💰 Продано всё (+${s} ₽)`,'#ffc800');renderInv();saveData();ui()}
+
+function openBox(idx){
+  let cfg=cases.at(idx);if(!cfg||bal<cfg.cost||boxOn)return;bal-=cfg.cost;boxOn=true;ui();
+  const strip=document.getElementById('rStrip');strip.style.transition='none';strip.style.transform='translateX(0px)';
+  let roll=Math.pow(Math.random(),Math.max(.7,1.8-(lck-1)*.25)),base=cfg.items.at(Math.min(Math.floor(roll*cfg.items.length),cfg.items.length-1)),win={...base,p:Math.floor(base.p*(1+(lck-1)*.3))},h='';
+  for(let i=0;i<32;i++){let it=(i===25)?win:cfg.items.at(Math.floor(Math.random()*cfg.items.length));h+=`<div class="r-item" style="border-bottom-color:${it.c}">${svg(it.t,it.c1,it.c2)}<div style="font-size:.62em;margin-top:2px">${it.n}</div><b style="font-size:.68em;color:#00e676">${it.p} ₽</b></div>`}
+  strip.innerHTML=h;
+  setTimeout(()=>{let w=document.querySelector('.r-win').offsetWidth;strip.style.transition='transform 3s cubic-bezier(.1,.85,.15,1)';strip.style.transform=`translateX(-${25*110-w/2+55}px)`},40);
+  setTimeout(()=>{boxOn=false;inv.unshift(win);addQ('box');renderInv();log(`📦 Выпал: ${win.n} (${win.p} ₽)`,win.c);saveData();ui()},3150);
+}
+function initMine(){let h='';for(let i=0;i<25;i++)h+=`<div class="m-cell" id="mc-${i}" onclick="clickMine(${i})">?</div>`;document.getElementById('mGrid').innerHTML=h}
+function startMine(){
+  if(bal<bet||bet<=0||mineOn)return;bal-=bet;mineBet=bet;mineOn=true;mineSafe=0;mineBombs=new Array();
+  while(mineBombs.length<4){let r=Math.floor(Math.random()*25);if(!mineBombs.includes(r))mineBombs.push(r)}
+  initMine();document.getElementById('mStart').style.display='none';document.getElementById('mTake').style.display='block';document.getElementById('mTake').disabled=true;ui();
+}
+function clickMine(i){
+  if(!mineOn)return;const c=document.getElementById('mc-'+i);if(c.innerText!=='?')return;
+  if(mineBombs.includes(i)){mineOn=false;c.classList.add('bomb');c.innerText='💣';log(`💣 Бум! Мина (-${mineBet} ₽)`,'#ff3d57');document.getElementById('mStart').style.display='block';document.getElementById('mTake').style.display='none';saveData()}
+  else{mineSafe++;addQ('mine');c.classList.add('gem');c.innerText='💎';let w=Math.floor(mineBet*(1+mineSafe*.35)*lck);document.getElementById('mTake').disabled=false;document.getElementById('mTake').innerText=`ЗАБРАТЬ ${w} ₽`}
+  ui();
+}
+function takeMine(){if(!mineOn||mineSafe===0)return;let w=Math.floor(mineBet*(1+mineSafe*.35)*lck);bal+=w;mineOn=false;log(`💎 Сапёр: +${w} ₽`,'#00e676');document.getElementById('mStart').style.display='block';document.getElementById('mTake').style.display='none';saveData();ui()}
+
+function updDice(){let c=document.getElementById('dSl').value;document.getElementById('dCh').innerText=c;document.getElementById('dMu').innerText=(98/c).toFixed(2)+'x'}
+function rollDice(){
+  if(bal<bet||bet<=0)return;bal-=bet;let c=Number(document.getElementById('dSl').value),r=(Math.random()*100).toFixed(2);
+  document.getElementById('dRes').innerText=r;
+  if(Number(r)<=c){let w=Math.floor(bet*(98/c)*lck);bal+=w;document.getElementById('dRes').style.color='#00e676';log(`🎲 Выпало ${r}: +${w} ₽`,'#00e676')}
+  else{document.getElementById('dRes').style.color='#ff3d57';log(`🎲 Выпало ${r} — мимо`,'#ff3d57')}
+  saveData();ui();
+}
+
+function flyToggle(){
+  const btn=document.getElementById('pBtn'),mul=document.getElementById('pMul'),pl=document.getElementById('plane');
+  if(!flyOn){
+    if(bal<bet||bet<=0)return;bal-=bet;flyBet=bet;flyOn=true;flyM=1;flyEnd=Math.random()<.08?1:1+Math.random()*Math.random()*12;
+    pl.style.left='15px';pl.style.bottom='15px';btn.style.background='#00e676';mul.style.color='#fff';ui();
+    flyT=setInterval(()=>{flyM+=.03+flyM*.015;pl.style.left=(15+Math.min((flyM-1)*40,200))+'px';pl.style.bottom=(15+Math.min((flyM-1)*25,100))+'px';
+    if(flyM>=flyEnd){clearInterval(flyT);flyOn=false;mul.innerText=`УЛЕТЕЛ (${flyEnd.toFixed(2)}x)`;mul.style.color='#ff3d57';log(`✈️ Улетел (${flyEnd.toFixed(2)}x)`,'#ff3d57');btn.style.background='';btn.innerText='ЗАПУСТИТЬ САМОЛЁТ';saveData();ui()}
+    else{mul.innerText=flyM.toFixed(2)+'x';btn.innerText=`ЗАБРАТЬ ${Math.floor(flyBet*flyM*lck)} ₽`}},75);
+  }else{clearInterval(flyT);flyOn=false;let w=Math.floor(flyBet*flyM*lck);bal+=w;mul.style.color='#00e676';addQ('fly');log(`✈️ Забрали +${w} ₽`,'#00e676');btn.style.background='';btn.innerText='ЗАПУСТИТЬ САМОЛЁТ';saveData();ui()}
+}
+
+const rM=new Array(1.3,1.8,2.5,4,7,15);
+function initRoad(){let h='';for(let i=0;i<rM.length;i++)h+=`<div class="lane" id="ln-${i}"><div class="hole">${rM.at(i)}x</div></div>`;document.getElementById('lanes').innerHTML=h;posChk()}
+function posChk(){const sc=document.getElementById('roadScene'),ch=document.getElementById('chicken');if(!sc||!ch||sc.offsetWidth===0)return;ch.style.left=chkSt===0?'8px':((sc.offsetWidth/rM.length)*(chkSt-.5)-12)+'px'}
+function startChk(){if(bal<bet||bet<=0)return;bal-=bet;chkBet=bet;chkSt=0;chkOn=true;document.getElementById('chicken').innerText='🐔';document.getElementById('car').style.top='-45px';document.querySelectorAll('.lane').forEach(l=>l.classList.remove('ok'));posChk();document.getElementById('cStart').style.display='none';document.getElementById('cStep').style.display='block';document.getElementById('cTake').style.display='block';document.getElementById('cTake').disabled=true;ui()}
+function stepChk(){
+  if(!chkOn)return;
+  if(Math.random()<.2+chkSt*.05){chkOn=false;chkSt++;posChk();const car=document.getElementById('car');car.style.left=document.getElementById('chicken').style.left;car.style.top='95px';setTimeout(()=>document.getElementById('chicken').innerText='💥',200);log(`🐔 Сбила машина!`,'#ff3d57');endChk();saveData()}
+  else{document.getElementById('ln-'+chkSt).classList.add('ok');chkSt++;posChk();addQ('chk');let w=Math.floor(chkBet*rM.at(chkSt-1)*lck);if(chkSt>=rM.length){bal+=w;chkOn=false;log(`🐔 Финиш! +${w} ₽`,'#ffc800');endChk();saveData()}else{document.getElementById('cTake').disabled=false;document.getElementById('cTake').innerText=`ЗАБРАТЬ ${w} ₽`}}
+  ui();
+}
+function takeChk(){if(!chkOn||chkSt===0)return;let w=Math.floor(chkBet*rM.at(chkSt-1)*lck);bal+=w;chkOn=false;log(`🐔 Забрали +${w} ₽`,'#00e676');endChk();saveData();ui()}
+function endChk(){document.getElementById('cStart').style.display='block';document.getElementById('cStep').style.display='none';document.getElementById('cTake').style.display='none'}
+const sym=new Array('🍒','🍋','🍇','🔔','💎','7️⃣'),pay={'🍒':3,'🍋':5,'🍇':8,'🔔':12,'💎':25,'7️⃣':50};
+function spin(){
+  if(bal<bet||bet<=0||spinOn)return;bal-=bet;spinOn=true;ui();let t=0;
+  const iv=setInterval(()=>{document.getElementById('r1').innerText=sym.at(Math.floor(Math.random()*6));document.getElementById('r2').innerText=sym.at(Math.floor(Math.random()*6));document.getElementById('r3').innerText=sym.at(Math.floor(Math.random()*6));t++;
+  if(t>12){clearInterval(iv);spinOn=false;const a=sym.at(Math.floor(Math.random()*6)),b=sym.at(Math.floor(Math.random()*6)),c=sym.at(Math.floor(Math.random()*6));document.getElementById('r1').innerText=a;document.getElementById('r2').innerText=b;document.getElementById('r3').innerText=c;if(a===b&&b===c){let w=Math.floor(bet*pay[a]*lck);bal+=w;log(`🎰 Джекпот ${a}! +${w} ₽`,'#ffc800')}else if(a===b||b===c||a===c){let w=Math.floor(bet*1.5*lck);bal+=w;log(`🎰 Пара! +${w} ₽`,'#00e676')}else log(`🎰 Мимо`);saveData();ui()}},70);
+}
+function work(){bal+=50;log('💼 Подработка (+50 ₽)','#00e676');saveData();ui()}
+function buy(k){let u=upg[k];if(bal<u.c)return;bal-=u.c;u.v++;u.c=Math.floor(u.c*u.m);if(k==='l')lck+=.2;else pas+=u.i;log('⚡ Апгрейд!','#ffc800');saveData();ui()}
+function ui(){
+  document.getElementById('bal').innerText=Math.floor(bal);document.getElementById('pas').innerText=pas;document.getElementById('lck').innerText=lck.toFixed(1);
+  let bad=bal<bet||bet<=0;
+  document.getElementById('spinBtn').disabled=bad||spinOn;document.getElementById('cStart').disabled=bad;document.getElementById('mStart').disabled=bad||mineOn;document.getElementById('dBtn').disabled=bad;
+  if(!flyOn)document.getElementById('pBtn').disabled=bad;
+  for(let i=0;i<5;i++)document.getElementById('cb'+i).disabled=bal<cases.at(i).cost||boxOn;
+  for(let k in upg){document.getElementById('u'+k).innerText=upg[k].v;let b=document.getElementById('ub-'+k);b.innerText=Math.floor(upg[k].c)+' ₽';b.disabled=bal<upg[k].c}
+  if(document.getElementById('m-cars').classList.contains('active'))renderCars();
+}
+setInterval(()=>{if(pas>0){bal+=pas;saveData();ui()}const fb=document.getElementById('fBtn');if(bonusT>0){bonusT--;fb.disabled=true;fb.innerText=bonusT+' с'}else{fb.disabled=false;fb.innerText='ЗАБРАТЬ'}},1000);
+
+document.addEventListener('click',()=>{
+  const el=document.documentElement;
+  if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+});
+
+const last=localStorage.getItem('shtany_last');
+if(last&&localStorage.getItem('shtany_acc_'+last.toLowerCase()))applyData(JSON.parse(localStorage.getItem('shtany_acc_'+last.toLowerCase())));
+initMine();initRoad();renderCars();renderQ();renderInv();ui();
+</script>
+</body>
+</html>
