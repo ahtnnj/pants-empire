@@ -1,30 +1,49 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - uses: actions/setup-java@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Cordova APK
+
+      - name: Prepare Web Assets
         run: |
-          npm install -g cordova
-          cordova create app com.pants.empire "Pants Empire"
-          cp index.html app/www/index.html
-          cd app
-          cordova platform add android
-          cordova build android
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Init Capacitor & Build APK
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "Pants Empire" "com.pantsempire.game" --web-dir www
+          npx cap add android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Pants-Empire-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          name: PantsEmpire-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
 
       
 
